@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07111d" />
+    <meta name="description" content="Futuristic WebXR Clinical Anatomy Viewer with AI assistant, Hindi/Kannada voice, dictation, and vital signs monitoring." />
+    <title>AnatomyXR - Enterprise Medical Dashboard</title>
+    <link rel="manifest" href="/assets/manifest.webmanifest" />
+    <link rel="stylesheet" href="/styles/main.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/vendor/three.module.js",
+          "three/addons/": "/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- 3D Human Viewport Background -->
+    <main id="app" aria-label="3D viewport"></main>
+
+    <!-- Glassmorphic Dashboard UI Overlays -->
+    <div class="shell">
+      
+      <!-- TOP BAR: Global Search, Language, Voice & Profile -->
+      <header class="topbar">
+        <div class="topbar-branding">
+          <div class="logo-orb"></div>
+          <div>
+            <h1>AnatomyXR</h1>
+            <p class="logo-sub">Siemens Healthineers Engine</p>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="search-wrapper">
+            <input type="text" id="global-search" placeholder="Search anatomy structures..." />
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <!-- Language Selector -->
+          <div class="lang-toggles-wrapper">
+            <button class="lang-btn-v2 active" data-lang="en">EN</button>
+            <button class="lang-btn-v2" data-lang="hi">HI</button>
+            <button class="lang-btn-v2" data-lang="kn">KN</button>
+          </div>
+
+          <!-- Global Voice Command Assistant -->
+          <button id="global-voice-assistant-btn" class="nav-icon-btn" title="AI Voice Command (Speech recognition)" style="width: 40px; height: 40px; border-radius: 50%; font-size: 1rem; border: 1px solid var(--panel-border);">
+            🎙️
+          </button>
+
+          <!-- Notification indicator -->
+          <button id="notification-btn" class="nav-icon-btn" title="System Alerts" style="width: 40px; height: 40px; border-radius: 50%; font-size: 1rem; border: 1px solid var(--panel-border);">
+            🔔
+          </button>
+
+          <!-- Doctor Profile Badge -->
+          <div class="vital-metric" style="padding: 4px 10px; border-radius: 12px; height: 40px; pointer-events: auto; cursor: pointer;">
+            <span style="font-size: 1.15rem;">👨‍⚕️</span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-size: 0.75rem; font-weight: 700; color: #fff;">Dr. Naveen</span>
+              <span style="font-size: 0.55rem; color: var(--accent); font-weight: 600; text-transform: uppercase;">Chief Cardiologist</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- LEFT SIDEBAR: Navigation Menu & Visibility Layers -->
+      <aside class="left-sidebar">
+        <nav class="nav-icons">
+          <button class="nav-icon-btn active" data-view="dashboard" title="Dashboard">
+            📊
+            <span>Dash</span>
+          </button>
+          <button class="nav-icon-btn" data-view="anatomy" title="Human Anatomy">
+            🧍
+            <span>Anat</span>
+          </button>
+          <button class="nav-icon-btn" data-view="organs" title="Organ Systems">
+            🫁
+            <span>Syst</span>
+          </button>
+          <button class="nav-icon-btn" data-view="notes" title="Clinical Notes">
+            📝
+            <span>Note</span>
+          </button>
+          <button class="nav-icon-btn" data-view="ai-assistant" title="AI Assistant">
+            🤖
+            <span>AI</span>
+          </button>
+          <button class="nav-icon-btn" data-view="imaging" title="Medical Imaging">
+            🩻
+            <span>Imag</span>
+          </button>
+          <button class="nav-icon-btn" data-view="settings" title="Settings">
+            ⚙️
+            <span>Sett</span>
+          </button>
+        </nav>
+
+        <!-- Layer visibility controls with modern eye icons -->
+        <div class="layer-controls-box">
+          <label class="layer-toggle">
+            <span>Body Shell (Skin)</span>
+            <input type="checkbox" id="toggle-shell" checked />
+            <span class="toggle-icon">👁️</span>
+          </label>
+          <label class="layer-toggle">
+            <span>Muscular System</span>
+            <input type="checkbox" id="toggle-muscle" checked />
+            <span class="toggle-icon">👁️</span>
+          </label>
+          <label class="layer-toggle">
+            <span>Skeletal System</span>
+            <input type="checkbox" id="toggle-skeleton" checked />
+            <span class="toggle-icon">👁️</span>
+          </label>
+          <label class="layer-toggle">
+            <span>Human Brain</span>
+            <input type="checkbox" id="toggle-brain" checked />
+            <span class="toggle-icon">👁️</span>
+          </label>
+          <label class="layer-toggle">
+            <span>Cardiovascular Heart</span>
+            <input type="checkbox" id="toggle-heart" checked />
+            <span class="toggle-icon">👁️</span>
+          </label>
+          <label class="layer-toggle">
+            <span>Pulmonary Lungs</span>
+            <input type="checkbox" id="toggle-lungs" checked />
+            <span class="toggle-icon">👁️</span>
+          </label>
+          <label class="layer-toggle">
+            <span>Digestive Tract (Organ)</span>
+            <input type="checkbox" id="toggle-organ" checked />
+            <span class="toggle-icon">👁️</span>
+          </label>
+        </div>
+      </aside>
+
+      <!-- LEFT PANEL: Organ Library & Search -->
+      <section class="left-panel glass-panel" id="organ-library-panel">
+        <div class="panel-header">
+          <h2>Organ Library</h2>
+          <span style="font-size: 0.65rem; color: var(--accent); font-weight: 700; background: rgba(0, 229, 255, 0.1); padding: 2px 6px; border-radius: 4px;">10 Active</span>
+        </div>
+        
+        <div class="search-wrapper" style="margin-bottom: 6px;">
+          <input type="text" id="organ-search" placeholder="Search organs..." style="width: 100%; border-radius: 8px;" />
+        </div>
+
+        <div class="organ-list" id="organ-cards-container">
+          <div class="organ-card active" data-organ="brain">
+            <div class="card-icon">🧠</div>
+            <div class="card-info">
+              <h3 class="card-name">Brain</h3>
+              <p class="card-meta">Central Nervous System</p>
+            </div>
+            <span class="status-indicator active">Active</span>
+          </div>
+          <div class="organ-card" data-organ="heart">
+            <div class="card-icon">🫀</div>
+            <div class="card-info">
+              <h3 class="card-name">Heart</h3>
+              <p class="card-meta">Cardiovascular System</p>
+            </div>
+            <span class="status-indicator stable">Stable</span>
+          </div>
+          <div class="organ-card" data-organ="lungs">
+            <div class="card-icon">🫁</div>
+            <div class="card-info">
+              <h3 class="card-name">Lungs</h3>
+              <p class="card-meta">Respiratory System</p>
+            </div>
+            <span class="status-indicator stable">Stable</span>
+          </div>
+          <div class="organ-card" data-organ="bodyShell">
+            <div class="card-icon">🧍</div>
+            <div class="card-info">
+              <h3 class="card-name">Body Shell</h3>
+              <p class="card-meta">Integumentary System</p>
+            </div>
+            <span class="status-indicator stable">Normal</span>
+          </div>
+          <div class="organ-card" data-organ="skeleton">
+            <div class="card-icon">💀</div>
+            <div class="card-info">
+              <h3 class="card-name">Skeletal System</h3>
+              <p class="card-meta">Musculoskeletal</p>
+            </div>
+            <span class="status-indicator stable">Healthy</span>
+          </div>
+          <div class="organ-card" data-organ="organ">
+            <div class="card-icon">🍕</div>
+            <div class="card-info">
+              <h3 class="card-name">Digestive Tract</h3>
+              <p class="card-meta">Gastrointestinal</p>
+            </div>
+            <span class="status-indicator active">Scanned</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER OVERLAYS: HUD, Floating tools, EKG waveform, bottom center controller bar -->
+      <div class="center-overlays">
+        
+        <div class="top-center-overlay">
+          <!-- XR session status and helper text -->
+          <div class="glass-panel" style="padding: 8px 16px; border-radius: 12px;">
+            <p id="status-text" style="font-size: 0.75rem; margin: 0; font-weight: 600; color: var(--accent);">Initializing AnatomyXR system...</p>
+          </div>
+          <!-- WebXR buttons target -->
+          <div id="xr-controls" class="topbar-actions" style="pointer-events: auto;"></div>
+        </div>
+
+        <div class="bottom-center-overlay">
+          
+          <!-- Stacked panel: Cross Section (Slice View) & Clinical Notes -->
+          <div class="floating-overlay-card glass-panel" id="clinical-slice-console">
+            <!-- Tabs -->
+            <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--panel-border); padding-bottom: 8px; margin-bottom: 4px;">
+              <button class="chat-suggestion-btn active" id="tab-slice-btn" style="flex: 1; font-size: 0.7rem; font-weight: bold; background: rgba(0, 120, 255, 0.15); border-color: rgba(0, 120, 255, 0.3);">Cross Section</button>
+              <button class="chat-suggestion-btn" id="tab-notes-btn" style="flex: 1; font-size: 0.7rem; font-weight: bold;">Clinical Notes</button>
+            </div>
+
+            <!-- TAB 1: CROSS SECTION SLICE VIEW CONTROLS -->
+            <div id="tab-slice-view" style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label style="font-size: 0.78rem; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <input type="checkbox" id="toggle-clipping" style="accent-color: var(--accent);" /> Enable 3D Slice View
+                </label>
+              </div>
+              
+              <!-- Cross section axes toggles -->
+              <div style="display: flex; gap: 4px;">
+                <button class="chat-suggestion-btn active" id="slice-axial" style="flex: 1; padding: 2px;">Axial</button>
+                <button class="chat-suggestion-btn" id="slice-coronal" style="flex: 1; padding: 2px;">Coronal</button>
+                <button class="chat-suggestion-btn" id="slice-sagittal" style="flex: 1; padding: 2px;">Sagittal</button>
+              </div>
+
+              <!-- Depth slider -->
+              <div id="clipping-slider-container" style="display: none; flex-direction: column; gap: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted);">
+                  <span>Slice Depth:</span>
+                  <span id="clipping-val" style="color: var(--accent); font-weight: bold;">0.00m</span>
+                </div>
+                <input type="range" id="clipping-depth" min="-0.30" max="0.30" step="0.01" value="0.00" style="width: 100%; accent-color: var(--accent); cursor: pointer;" />
+              </div>
+
+              <!-- Disassembly slider -->
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted);">
+                  <span>Exploded View Toggle:</span>
+                </div>
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.75rem;">
+                  <input type="checkbox" id="toggle-exploded" style="accent-color: var(--accent);" /> Disassemble Anatomy
+                </label>
+              </div>
+            </div>
+
+            <!-- TAB 2: CLINICAL PATIENT NOTES CONSOLE -->
+            <div id="tab-notes-view" style="display: none; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.72rem; color: var(--muted);">Clinical Logs:</span>
+                <div style="display: flex; gap: 6px;">
+                  <!-- Dictate clinical notes -->
+                  <button id="notes-dictate-btn" title="Dictate Speech-to-Text" style="background: none; border: none; color: var(--accent); cursor: pointer; padding: 2px; font-size: 0.85rem; display: flex; align-items: center; gap: 2px;">
+                    🎤 <span id="dictation-status-text" style="font-size: 0.65rem; color: var(--error); display: none; font-weight: bold;">REC</span>
+                  </button>
+                  <!-- Speak written notes aloud -->
+                  <button id="notes-speak-btn" title="Speak notes aloud" style="background: none; border: none; color: var(--accent); cursor: pointer; padding: 2px; font-size: 0.85rem;">
+                    🔊 Notes
+                  </button>
+                </div>
+              </div>
+
+              <textarea id="anatomy-notes" placeholder="Type doctor observation notes or dictate..." style="width: 100%; height: 60px; background: rgba(7, 17, 29, 0.6); border: 1px solid var(--panel-border); border-radius: 8px; padding: 6px; color: var(--text); font-family: inherit; font-size: 0.75rem; resize: none; outline: none; transition: border-color 0.2s;"></textarea>
+              
+              <!-- Translations & Action buttons -->
+              <div style="display: flex; gap: 4px;">
+                <button id="translate-to-en" class="chat-suggestion-btn" style="flex: 1; font-size: 0.65rem; padding: 3px;">To EN</button>
+                <button id="translate-to-hi" class="chat-suggestion-btn" style="flex: 1; font-size: 0.65rem; padding: 3px;">To HI</button>
+                <button id="translate-to-kn" class="chat-suggestion-btn" style="flex: 1; font-size: 0.65rem; padding: 3px;">To KN</button>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn-primary-v2" id="save-notes-btn" style="flex: 1; font-size: 0.7rem; padding: 4px 8px;">Save</button>
+                <button class="btn-secondary-v2" id="export-pdf-btn" style="flex: 1; font-size: 0.7rem; padding: 4px 8px;">Export PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom center floating toolbar (Interaction selectors) -->
+          <div class="bottom-toolbar-card glass-panel">
+            <button class="toolbar-btn active" id="tool-rotate" title="Rotate Stage 360°">🔄</button>
+            <button class="toolbar-btn" id="tool-pan" title="Pan Anatomy Model">✋</button>
+            <button class="toolbar-btn" id="tool-zoom" title="Zoom In/Out Model">🔍</button>
+            <button class="toolbar-btn" id="tool-measure" title="Measure Distance (Diagnostic)">📏</button>
+            <button class="toolbar-btn" id="tool-reset" title="Reset Camera Matrix">🔄</button>
+            <button class="toolbar-btn" id="tool-screenshot" title="Screenshot Viewport">📸</button>
+            <button class="toolbar-btn" id="tool-record" title="Record Live session">🎥</button>
+          </div>
+
+          <!-- Bottom Right: Live Vital Signs & ECG Animated Waveform -->
+          <div class="vitals-card glass-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--panel-border); padding-bottom: 6px; margin-bottom: 4px;">
+              <span style="font-size: 0.78rem; font-weight: 700; color: var(--secondary); text-transform: uppercase;">Live Vitals Dashboard</span>
+              <span id="vitals-val" style="color: var(--error); font-family: monospace; font-weight: bold; font-size: 0.8rem; animation: pulse-red 1s infinite;">72 BPM</span>
+            </div>
+
+            <!-- Metrics grid -->
+            <div class="vitals-grid">
+              <div class="vital-metric">
+                <span class="metric-icon">🫀</span>
+                <div>
+                  <p class="metric-label">Heart Rate</p>
+                  <p class="metric-val" id="vital-hr" style="color: var(--error);">72 BPM</p>
+                </div>
+              </div>
+              <div class="vital-metric">
+                <span class="metric-icon">🩺</span>
+                <div>
+                  <p class="metric-label">Blood Press.</p>
+                  <p class="metric-val" id="vital-bp" style="color: var(--success);">120/80</p>
+                </div>
+              </div>
+              <div class="vital-metric">
+                <span class="metric-icon">💧</span>
+                <div>
+                  <p class="metric-label">SpO₂ Level</p>
+                  <p class="metric-val" id="vital-spo2" style="color: var(--accent);">98%</p>
+                </div>
+              </div>
+              <div class="vital-metric">
+                <span class="metric-icon">🌡️</span>
+                <div>
+                  <p class="metric-label">Body Temp.</p>
+                  <p class="metric-val" id="vital-temp" style="color: var(--warning);">37.0°C</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive EKG Waveform box -->
+            <div class="ecg-monitor-box" id="vitals-monitor">
+              <svg id="vitals-svg" viewBox="0 0 300 40" preserveAspectRatio="none">
+                <path id="vitals-path" d="" fill="none" stroke="var(--error)" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: Clinical Diagnostics & AI Medical Assistant -->
+      <aside class="right-panel glass-panel" id="diagnostics-panel">
+
+        <!-- ORGAN INFO CARD (shown when an organ is selected) -->
+        <div class="diagnostic-tab-content" id="anatomy-details" style="display: none;">
+
+          <!-- Title, medical term, Hindi/Kannada translation -->
+          <div class="organ-detail-header">
+            <h3 id="anatomy-title" class="organ-detail-title">Organ Name</h3>
+            <p class="organ-detail-medical" id="anatomy-medical-name">Medical Term</p>
+            <p class="organ-detail-translation" id="anatomy-translation">Hindi / Kannada</p>
+          </div>
+
+          <!-- System + Diagnostic status badge grid -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <div class="vital-metric" style="padding: 6px 8px; flex-direction: column; align-items: flex-start; gap: 2px;">
+              <p class="metric-label">System</p>
+              <p class="metric-val" id="anatomy-system" style="font-size: 0.68rem; font-weight: 700; color: #fff; white-space: normal; line-height: 1.3;">–</p>
+            </div>
+            <div class="vital-metric" style="padding: 6px 8px; flex-direction: column; align-items: flex-start; gap: 2px;">
+              <p class="metric-label">Diagnostic</p>
+              <p class="metric-val" id="anatomy-status" style="font-size: 0.68rem; font-weight: 700; color: var(--success); white-space: normal; line-height: 1.3;">–</p>
+            </div>
+          </div>
+
+          <!-- Regions & Lobes -->
+          <div class="organ-details-section" style="padding: 8px 10px;">
+            <h4>Regions &amp; Lobes</h4>
+            <p id="anatomy-regions" style="font-size: 0.74rem;">–</p>
+          </div>
+
+          <!-- Voice Guide Controls (Play/Pause, Stop, Volume) -->
+          <div id="voice-controls" style="background: rgba(0,229,255,0.05); border: 1px solid rgba(0,229,255,0.2); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent);">🔊 Voice Guide</span>
+              <span id="voice-status" style="font-size: 0.65rem; color: var(--muted); font-weight: 600;">Ready</span>
+            </div>
+            <div style="display: flex; gap: 5px; align-items: center;">
+              <button id="voice-play-btn" title="Play/Pause voice narration" style="flex: 1; background: var(--accent); color: #020617; border: none; border-radius: 6px; font-size: 0.7rem; padding: 5px 2px; font-weight: 800; cursor: pointer; transition: background 0.2s;">▶ Play</button>
+              <button id="voice-stop-btn" title="Stop voice narration" style="flex: 1; background: rgba(255,82,82,0.12); color: var(--error); border: 1px solid rgba(255,82,82,0.3); border-radius: 6px; font-size: 0.7rem; padding: 5px 2px; font-weight: 700; cursor: pointer; transition: all 0.2s;">⏹ Stop</button>
+              <span style="font-size: 0.7rem;">🔈</span>
+              <input type="range" id="voice-volume" min="0" max="1" step="0.1" value="1.0" style="flex: 1; accent-color: var(--accent); cursor: pointer; height: 3px;" />
+              <span style="font-size: 0.7rem;">🔊</span>
+            </div>
+          </div>
+
+          <!-- Clinical Overview text -->
+          <div class="organ-details-section" style="padding: 8px 10px; overflow-y: auto; max-height: 88px;">
+            <h4>Clinical Overview</h4>
+            <p id="anatomy-desc" style="font-size: 0.73rem; line-height: 1.5;">–</p>
+          </div>
+        </div>
+
+        <!-- Placeholder shown before organ is selected -->
+        <div class="diagnostic-tab-content" id="anatomy-placeholder" style="flex: 0 0 auto;">
+          <div style="text-align: center; padding: 14px 8px; background: rgba(0,229,255,0.04); border: 1px dashed rgba(0,229,255,0.15); border-radius: 10px;">
+            <div style="font-size: 1.6rem; margin-bottom: 6px; opacity: 0.35;">🫁</div>
+            <p style="color: var(--muted); font-size: 0.76rem; line-height: 1.5; margin: 0;">
+              Select an organ from the library or click a 3D structure to view diagnostics and enable voice assistance.
+            </p>
+          </div>
+        </div>
+
+        <!-- AI Medical Assistant — always visible -->
+        <div class="glass-panel ai-assistant-card" style="border: 1px solid rgba(0,229,255,0.2);">
+          <!-- Header row -->
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0,229,255,0.1); padding-bottom: 6px; margin-bottom: 6px;">
+            <span style="font-size: 0.78rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 5px;">
+              🤖 AI Medical Assistant
+            </span>
+            <span style="font-size: 0.58rem; color: var(--success); font-weight: 700; background: rgba(0,200,83,0.1); padding: 2px 5px; border-radius: 4px; border: 1px solid rgba(0,200,83,0.2);">EN · HI · KN</span>
+          </div>
+
+          <!-- Chat message history -->
+          <div class="chat-history" id="ai-chat-log">
+            <div class="chat-message ai">
+              👋 Hello! I am your clinical AI assistant. Select an organ from the library and ask me anything — in English, Hindi (हिंदी), or Kannada (ಕನ್ನಡ).
+            </div>
+          </div>
+
+          <!-- Quick Suggestion Buttons — English, Hindi, Kannada -->
+          <div class="chat-suggestions" id="ai-chat-suggestions" style="margin-bottom: 6px;">
+            <button class="chat-suggestion-btn" id="suggest-function">Explain organ function</button>
+            <button class="chat-suggestion-btn" id="suggest-diseases">List common diseases</button>
+            <button class="chat-suggestion-btn" id="suggest-translate">Translate description</button>
+            <button class="chat-suggestion-btn" id="suggest-hi" style="color: #fbbf24; border-color: rgba(251,191,36,0.25);">हिंदी में बताएं</button>
+            <button class="chat-suggestion-btn" id="suggest-kn" style="color: #a78bfa; border-color: rgba(167,139,250,0.25);">ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ</button>
+          </div>
+
+          <!-- Chat input bar: text + mic + send -->
+          <div class="chat-input-wrapper">
+            <input type="text" id="ai-chat-input" placeholder="Ask in English, हिंदी, or ಕನ್ನಡ..." />
+            <button class="chat-action-btn mic-btn" id="ai-dictate-btn" title="Voice Input (Speech Recognition)" style="font-size: 0.85rem;">🎤</button>
+            <button class="chat-action-btn" id="ai-send-btn" title="Send message" style="font-weight: 700;">➔</button>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- WebXR Simulation Viewport Overlay HUD -->
+    <div id="xr-simulator-hud" style="display: none; position: absolute; inset: 0; z-index: 100; pointer-events: none; font-family: var(--font);">
+      <!-- Futuristic scanning grid overlay -->
+      <div class="xr-sim-scanlines" style="position: absolute; inset: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%), linear-gradient(90deg, rgba(0, 229, 255, 0.04), rgba(0, 120, 255, 0.02), rgba(0, 229, 255, 0.04)); background-size: 100% 4px, 6px 100%; opacity: 0.4; pointer-events: none;"></div>
+      
+      <!-- Top banner status -->
+      <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 600px; background: rgba(7, 17, 29, 0.95); border: 2px solid var(--accent); border-radius: 12px; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 0 25px rgba(0, 229, 255, 0.35); pointer-events: auto;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span id="xr-sim-icon" style="font-size: 1.8rem; animation: pulse-red 1s infinite;">🥽</span>
+          <div>
+            <h2 id="xr-sim-title" style="font-size: 0.95rem; font-weight: 800; color: #fff; margin: 0; text-transform: uppercase; letter-spacing: 0.05em;">XR Simulation Mode</h2>
+            <p id="xr-sim-status" style="font-size: 0.72rem; color: var(--accent); margin: 2px 0 0; font-weight: 700; font-family: monospace;">STATUS: SYNCHRONIZING...</p>
+          </div>
+        </div>
+        <button id="xr-sim-close-btn" style="background: var(--error); border: none; color: #fff; border-radius: 6px; padding: 6px 14px; font-size: 0.76rem; font-weight: bold; cursor: pointer; transition: all 0.2s; pointer-events: auto;">Exit Simulation</button>
+      </div>
+
+      <!-- Side info boxes for diagnostic HUD metrics -->
+      <div id="xr-sim-left-panel" style="position: absolute; left: 20px; top: 100px; width: 220px; background: rgba(7,17,29,0.85); border: 1px solid rgba(0,229,255,0.2); border-radius: 10px; padding: 10px; color: #fff; display: flex; flex-direction: column; gap: 8px;">
+        <h3 style="font-size: 0.7rem; color: var(--secondary); margin: 0; text-transform: uppercase; border-bottom: 1px solid rgba(0,229,255,0.1); padding-bottom: 4px;">XR Viewport Data</h3>
+        <p style="font-size: 0.68rem; margin: 0; color: var(--muted);">Tracking: <span style="color: var(--success); font-weight: bold;">ACTIVE (6-DOF)</span></p>
+        <p style="font-size: 0.68rem; margin: 0; color: var(--muted);">Refresh Rate: <span style="color: var(--success); font-weight: bold;">90 Hz</span></p>
+        <p style="font-size: 0.68rem; margin: 0; color: var(--muted);">IPD: <span style="color: var(--accent); font-weight: bold;">64.5 mm</span></p>
+        <p style="font-size: 0.68rem; margin: 0; color: var(--muted);">FoV: <span style="color: var(--accent); font-weight: bold;">110°</span></p>
+      </div>
+
+      <!-- Instruction guidelines overlay at the bottom center -->
+      <div style="position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); background: rgba(7, 17, 29, 0.85); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: 8px; padding: 10px 20px; color: var(--text); font-size: 0.78rem; text-align: center; max-width: 450px;">
+        <p id="xr-sim-instructions" style="margin: 0; line-height: 1.4; font-weight: 600;">Use mouse drag to pan/rotate the model as if in spatial space.</p>
+      </div>
+    </div>
+
+    <!-- Main JS Application script -->
+    <script type="module" src="/scripts/main.js"></script>
+  </body>
+</html>
